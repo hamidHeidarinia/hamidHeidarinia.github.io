@@ -1,5 +1,5 @@
 ---
-import "../styles/app.css";
+import "../styles/smartCardApp.css";
 ---
 
 <!doctype html>
@@ -12,90 +12,191 @@ import "../styles/app.css";
         />
         <title>Hamid Heidarinia</title>
         <meta name="theme-color" content="#57AED2" />
-
-        <script>
-            import "../scripts/app.js";
-        </script>
-        <style type="text/tailwindcss">
-            @custom-variant dark (&:where(.dark, .dark *));
-            @theme {
-                --font-sans: "Inter", "Vazirmatn", system-ui, sans-serif;
-                --color-ink: #0a2a3a;
-                --color-brand: #57aed2;
-                --color-deep: #1b6a8c;
-                --color-sand: #eef6fa;
-                --color-amber: #f59e0b;
-            }
-            [x-cloak] {
-                display: none !important;
-            }
-            html {
-                background: #eef6fa;
-                -webkit-tap-highlight-color: transparent;
-            }
-            html.dark {
-                background: #07202d;
-            }
-            .no-sb {
-                scrollbar-width: none;
-            }
-            .no-sb::-webkit-scrollbar {
-                display: none;
-            }
-            @keyframesrise {
-                from {
-                    opacity: 0;
-                    transform: translateY(14px);
-                }
-                to {
-                    opacity: 1;
-                    transform: none;
-                }
-            }
-            .rise {
-                animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-            }
-            @media (prefers-reduced-motion: reduce) {
-                .rise {
-                    animation: none;
-                }
-            }
-        </style>
+        <link rel="icon" href="data:," />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Vazirmatn:wght@400;500;700;800&display=swap"
+            rel="stylesheet"
+        />
     </head>
 
     <body
         class="font-sans min-h-dvh text-ink dark:text-sky-50 bg-sand dark:bg-[#07202d] antialiased"
-        x-data="card()"
-        x-init="init()"
-        x-cloak
     >
-        <main class="mx-auto max-w-md pb-28">
-            <!-- Hero -->
-            <header
-                class="relative overflow-hidden rounded-b-[2rem] bg-[#0a2a3a] text-white pb-14"
-                style="background-image:radial-gradient(60% 55% at 90% 0%,rgba(87,174,210,.5),transparent 70%),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:auto,18px 18px"
-            >
-                <div
-                    class="flex items-center gap-2 p-3 pt-[max(.75rem,env(safe-area-inset-top))]"
-                    dir="ltr"
+        <!-- Alpine root: main + share bar + toast must all live inside this div -->
+        <div x-data="card" x-cloak>
+            <main class="mx-auto max-w-md pb-28">
+                <!-- Hero -->
+                <header
+                    class="relative overflow-hidden rounded-b-[2rem] bg-[#0a2a3a] text-white pb-14"
+                    style="background-image:radial-gradient(60% 55% at 90% 0%,rgba(87,174,210,.5),transparent 70%),radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:auto,18px 18px"
                 >
-                    <nav
-                        class="flex-1 min-w-0 flex gap-1 p-1 rounded-full bg-white/10 overflow-x-auto no-sb"
-                        aria-label="Language"
+                    <div
+                        class="flex items-center gap-2 p-3 pt-[max(.75rem,env(safe-area-inset-top))]"
+                        dir="ltr"
                     >
-                        <template x-for="(l,k) in langs" :key="k">
-                            <button
-                                @click="setLang(k)"
-                                :aria-pressed="lang===k"
-                                class="shrink-0 h-8 px-3 rounded-full text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-white"
-                                :class="lang===k ? 'bg-brand text-ink' : 'text-white/75 hover:text-white'"
-                                x-text="l.label"></button>
-                        </template>
-                    </nav>
+                        <nav
+                            class="flex-1 min-w-0 flex gap-1 p-1 rounded-full bg-white/10 overflow-x-auto no-sb"
+                            aria-label="Language"
+                        >
+                            <template x-for="(l,k) in langs" :key="k">
+                                <button
+                                    @click="setLang(k)"
+                                    :aria-pressed="lang===k"
+                                    class="shrink-0 h-8 px-3 rounded-full text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-white"
+                                    :class="lang===k ? 'bg-brand text-ink' : 'text-white/75 hover:text-white'"
+                                    x-text="l.label"></button>
+                            </template>
+                        </nav>
+                        <button
+                            @click="toggleDark()"
+                            class="size-10 shrink-0 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 transition focus-visible:outline-2 focus-visible:outline-white"
+                            :aria-label="t.theme"
+                        >
+                            <svg
+                                class="size-5"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path :d="icons.moon"></path></svg
+                            >
+                        </button>
+                    </div>
+
+                    <div class="px-5 pt-6 text-center rise">
+                        <div
+                            class="relative mx-auto size-28 rounded-full ring-2 ring-brand ring-offset-4 ring-offset-[#0a2a3a] overflow-hidden bg-brand/20 grid place-items-center text-brand text-3xl font-extrabold"
+                        >
+                            <span x-text="t.first[0] + t.last[0]"></span>
+                            <img
+                                src="https://hamidheidarinia.github.io/_astro/hamidHeidarinia-avatar.C1ifgZtP.webp"
+                                alt=""
+                                class="absolute inset-0 size-full object-cover"
+                                @error="$el.remove()"
+                            />
+                        </div>
+                        <h1
+                            class="mt-5 text-3xl font-extrabold tracking-tight"
+                            x-text="t.first + ' ' + t.last"
+                        >
+                        </h1>
+                        <p class="mt-1.5 text-brand font-bold" x-text="t.title">
+                        </p>
+                        <p class="mt-0.5 text-sm text-white/60" x-text="t.sub">
+                        </p>
+                        <p
+                            class="mt-4 inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-white/10 text-xs text-white/80"
+                        >
+                            <svg
+                                class="size-3.5 text-brand"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path :d="icons.pin"></path></svg
+                            ><span x-text="t.loc"></span>
+                        </p>
+                    </div>
+                </header>
+
+                <!-- Stats -->
+                <section
+                    class="relative -mt-8 mx-5 rounded-2xl bg-white dark:bg-[#0d2d3e] shadow-xl shadow-ink/10 ring-1 ring-black/5 dark:ring-white/10 grid grid-cols-3 divide-x divide-black/5 dark:divide-white/10 rise"
+                    style="animation-delay:.06s"
+                >
+                    <template x-for="s in t.stats" :key="s[1]">
+                        <div class="py-4 px-2 text-center">
+                            <b
+                                class="block text-2xl font-extrabold text-deep dark:text-brand"
+                                x-text="s[0]"></b>
+                            <span
+                                class="block mt-0.5 text-[11px] leading-4 text-ink/60 dark:text-sky-50/60"
+                                x-text="s[1]"></span>
+                        </div>
+                    </template>
+                </section>
+
+                <!-- Quick actions -->
+                <section class="px-5 mt-6 rise" style="animation-delay:.12s">
+                    <div class="grid grid-cols-4 gap-3">
+                        <a
+                            :href="'tel:'+d.phone"
+                            :aria-label="t.call"
+                            :title="t.call"
+                            class="h-14 grid place-items-center rounded-2xl bg-brand/15 text-deep dark:text-brand hover:bg-brand hover:text-ink transition focus-visible:outline-2 focus-visible:outline-deep"
+                            ><svg
+                                class="size-6"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path :d="icons.phone"></path></svg
+                            ></a
+                        >
+                        <a
+                            :href="'https://wa.me/'+d.wa"
+                            target="_blank"
+                            rel="noopener"
+                            :aria-label="t.message"
+                            :title="t.message"
+                            class="h-14 grid place-items-center rounded-2xl bg-brand/15 text-deep dark:text-brand hover:bg-brand hover:text-ink transition focus-visible:outline-2 focus-visible:outline-deep"
+                            ><svg
+                                class="size-6"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path :d="icons.chat"></path></svg
+                            ></a
+                        >
+                        <a
+                            :href="'mailto:'+d.email"
+                            :aria-label="t.labels.email"
+                            :title="t.labels.email"
+                            class="h-14 grid place-items-center rounded-2xl bg-brand/15 text-deep dark:text-brand hover:bg-brand hover:text-ink transition focus-visible:outline-2 focus-visible:outline-deep"
+                            ><svg
+                                class="size-6"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path :d="icons.mail"></path></svg
+                            ></a
+                        >
+                        <a
+                            :href="d.linkedin"
+                            target="_blank"
+                            rel="noopener"
+                            :aria-label="t.labels.li"
+                            :title="t.labels.li"
+                            class="h-14 grid place-items-center rounded-2xl bg-brand/15 text-deep dark:text-brand hover:bg-brand hover:text-ink transition focus-visible:outline-2 focus-visible:outline-deep"
+                            ><svg
+                                class="size-6"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path :d="icons.link"></path></svg
+                            ></a
+                        >
+                    </div>
                     <button
-                        @click="toggleDark()"
-                        class="size-10 shrink-0 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 transition focus-visible:outline-2 focus-visible:outline-white"
-                        :aria-label="t.theme"
+                        @click="addToContacts()"
+                        class="mt-3 w-full flex items-center justify-center gap-2 h-14 rounded-2xl bg-brand text-ink font-extrabold shadow-lg shadow-brand/30 active:scale-[.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep"
                     >
                         <svg
                             class="size-5"
@@ -105,1135 +206,292 @@ import "../styles/app.css";
                             stroke-width="2"
                             stroke-linecap="round"
                             stroke-linejoin="round"
-                        >
-                            <path :d="icons.moon"></path></svg
-                        >
+                            ><path :d="icons.userPlus"></path></svg
+                        ><span x-text="t.addContact"></span>
                     </button>
-                </div>
-
-                <div class="px-5 pt-6 text-center rise">
-                    <div
-                        class="relative mx-auto size-28 rounded-full ring-2 ring-brand ring-offset-4 ring-offset-[#0a2a3a] overflow-hidden bg-brand/20 grid place-items-center text-brand text-3xl font-extrabold"
-                    >
-                        <span x-text="t.first[0] + t.last[0]"></span>
-                        <img
-                            src="https://hamidheidarinia.github.io/_astro/hamidHeidarinia-avatar.C1ifgZtP.webp"
-                            alt=""
-                            class="absolute inset-0 size-full object-cover"
-                            @error="$el.remove()"
-                        />
+                    <div class="mt-3 grid grid-cols-2 gap-3">
+                        <button
+                            @click="downloadVcard()"
+                            class="flex items-center justify-center gap-2 h-12 px-2 rounded-2xl bg-white dark:bg-white/5 ring-1 ring-black/10 dark:ring-white/15 font-bold text-sm active:scale-[.98] transition focus-visible:outline-2 focus-visible:outline-deep"
+                        >
+                            <svg
+                                class="size-5 shrink-0 text-deep dark:text-brand"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path :d="icons.download"></path></svg
+                            ><span x-text="t.vcard"></span>
+                        </button>
+                        <a
+                            :href="cvUrl"
+                            target="_blank"
+                            rel="noopener"
+                            class="flex items-center justify-center gap-2 h-12 px-2 rounded-2xl bg-white dark:bg-white/5 ring-1 ring-black/10 dark:ring-white/15 font-bold text-sm active:scale-[.98] transition focus-visible:outline-2 focus-visible:outline-deep"
+                        >
+                            <svg
+                                class="size-5 shrink-0 text-deep dark:text-brand"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path :d="icons.file"></path></svg
+                            ><span x-text="t.cv"></span>
+                        </a>
                     </div>
-                    <h1
-                        class="mt-5 text-3xl font-extrabold tracking-tight"
-                        x-text="t.first + ' ' + t.last"
+                </section>
+
+                <!-- About -->
+                <section class="px-5 mt-9">
+                    <h2
+                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
                     >
-                    </h1>
-                    <p class="mt-1.5 text-brand font-bold" x-text="t.title"></p>
-                    <p class="mt-0.5 text-sm text-white/60" x-text="t.sub"></p>
+                        <span class="w-1 h-5 rounded-full bg-brand"></span><span
+                            x-text="t.h.about"></span>
+                    </h2>
                     <p
-                        class="mt-4 inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-white/10 text-xs text-white/80"
+                        class="text-sm leading-7 text-ink/75 dark:text-sky-50/75 text-start"
+                        x-text="t.bio"
                     >
-                        <svg
-                            class="size-3.5 text-brand"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path :d="icons.pin"></path></svg
-                        ><span x-text="t.loc"></span>
                     </p>
-                </div>
-            </header>
+                </section>
 
-            <!-- Stats -->
-            <section
-                class="relative -mt-8 mx-5 rounded-2xl bg-white dark:bg-[#0d2d3e] shadow-xl shadow-ink/10 ring-1 ring-black/5 dark:ring-white/10 grid grid-cols-3 divide-x divide-black/5 dark:divide-white/10 rise"
-                style="animation-delay:.06s"
-            >
-                <template x-for="s in t.stats" :key="s[1]">
-                    <div class="py-4 px-2 text-center">
-                        <b
-                            class="block text-2xl font-extrabold text-deep dark:text-brand"
-                            x-text="s[0]"></b>
-                        <span
-                            class="block mt-0.5 text-[11px] leading-4 text-ink/60 dark:text-sky-50/60"
-                            x-text="s[1]"></span>
+                <!-- Contact -->
+                <section class="px-5 mt-9">
+                    <h2
+                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
+                    >
+                        <span class="w-1 h-5 rounded-full bg-brand"></span><span
+                            x-text="t.h.contact"></span>
+                    </h2>
+                    <ul
+                        class="rounded-2xl bg-white dark:bg-[#0d2d3e] ring-1 ring-black/5 dark:ring-white/10 divide-y divide-black/5 dark:divide-white/10 overflow-hidden shadow-sm"
+                    >
+                        <template x-for="c in contacts" :key="c.icon + c.label">
+                            <li>
+                                <a
+                                    :href="c.href"
+                                    :target="c.href && c.href.startsWith('http') ? '_blank' : null"
+                                    rel="noopener"
+                                    class="flex items-center gap-3 px-4 py-3.5 hover:bg-brand/10 transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-deep"
+                                >
+                                    <span
+                                        class="size-10 shrink-0 grid place-items-center rounded-xl bg-brand/15 text-deep dark:text-brand"
+                                    >
+                                        <svg
+                                            class="size-5"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            ><path :d="icons[c.icon]"
+                                            ></path></svg
+                                        >
+                                    </span>
+                                    <span class="min-w-0 text-start">
+                                        <span
+                                            class="block text-xs text-ink/50 dark:text-sky-50/50"
+                                            x-text="c.label"></span>
+                                        <span
+                                            class="block text-sm font-semibold truncate"
+                                            :dir="c.ltr ? 'ltr' : null"
+                                            x-text="c.value"></span>
+                                    </span>
+                                </a>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+
+                <!-- Experience timeline -->
+                <section class="px-5 mt-9">
+                    <h2
+                        class="flex items-center gap-2 text-lg font-extrabold mb-4"
+                    >
+                        <span class="w-1 h-5 rounded-full bg-brand"></span><span
+                            x-text="t.h.exp"></span>
+                    </h2>
+                    <ol
+                        class="relative ms-2 border-s-2 border-brand/30 space-y-7"
+                    >
+                        <template x-for="(e,i) in t.exp" :key="e[0]">
+                            <li class="relative ps-6 text-start">
+                                <span
+                                    class="absolute -start-[9px] top-1.5 size-4 rounded-full ring-4 ring-sand dark:ring-[#07202d]"
+                                    :class="i===0 ? 'bg-brand' : 'bg-brand/40'"
+                                ></span>
+                                <p class="font-bold leading-6" x-text="e[0]">
+                                </p>
+                                <p
+                                    class="text-sm font-semibold text-deep dark:text-brand"
+                                    x-text="e[1]"
+                                >
+                                </p>
+                                <p
+                                    class="text-xs text-ink/50 dark:text-sky-50/50 mt-0.5"
+                                    x-text="e[2]"
+                                >
+                                </p>
+                                <p
+                                    class="mt-2 text-sm leading-7 text-ink/75 dark:text-sky-50/75"
+                                    x-text="e[3]"
+                                >
+                                </p>
+                            </li>
+                        </template>
+                    </ol>
+                </section>
+
+                <!-- Skills -->
+                <section class="px-5 mt-9">
+                    <h2
+                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
+                    >
+                        <span class="w-1 h-5 rounded-full bg-brand"></span><span
+                            x-text="t.h.skills"></span>
+                    </h2>
+                    <div class="flex flex-wrap gap-2" dir="ltr">
+                        <template x-for="s in d.skills" :key="s">
+                            <span
+                                class="px-3 h-8 inline-flex items-center rounded-lg bg-white dark:bg-white/5 ring-1 ring-brand/40 text-deep dark:text-brand text-xs font-bold"
+                                x-text="s"></span>
+                        </template>
                     </div>
-                </template>
-            </section>
+                </section>
 
-            <!-- Quick actions -->
-            <section class="px-5 mt-6 rise" style="animation-delay:.12s">
-                <div class="grid grid-cols-4 gap-3">
-                    <a
-                        :href="'tel:'+d.phone"
-                        :aria-label="t.call"
-                        :title="t.call"
-                        class="h-14 grid place-items-center rounded-2xl bg-brand/15 text-deep dark:text-brand hover:bg-brand hover:text-ink transition focus-visible:outline-2 focus-visible:outline-deep"
-                        ><svg
-                            class="size-6"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path :d="icons.phone"></path></svg
-                        ></a
+                <!-- Education -->
+                <section class="px-5 mt-9">
+                    <h2
+                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
                     >
+                        <span class="w-1 h-5 rounded-full bg-brand"></span><span
+                            x-text="t.h.edu"></span>
+                    </h2>
+                    <ul class="space-y-3">
+                        <template x-for="e in t.edu" :key="e[1]">
+                            <li
+                                class="rounded-2xl p-4 bg-white dark:bg-[#0d2d3e] ring-1 ring-black/5 dark:ring-white/10 text-start shadow-sm"
+                            >
+                                <p class="font-bold leading-6" x-text="e[1]">
+                                </p>
+                                <p
+                                    class="text-sm text-ink/75 dark:text-sky-50/75"
+                                    x-text="e[0]"
+                                >
+                                </p>
+                                <p
+                                    class="text-xs font-semibold text-deep dark:text-brand mt-1"
+                                    x-text="e[2]"
+                                >
+                                </p>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+
+                <!-- Languages -->
+                <section class="px-5 mt-9">
+                    <h2
+                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
+                    >
+                        <span class="w-1 h-5 rounded-full bg-brand"></span><span
+                            x-text="t.h.langs"></span>
+                    </h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <template x-for="l in t.langsList" :key="l[0]">
+                            <div
+                                class="rounded-2xl px-4 py-3 bg-white dark:bg-[#0d2d3e] ring-1 ring-black/5 dark:ring-white/10 text-start shadow-sm"
+                            >
+                                <p class="font-bold text-sm" x-text="l[0]"></p>
+                                <p
+                                    class="text-xs text-ink/55 dark:text-sky-50/55"
+                                    x-text="l[1]"
+                                >
+                                </p>
+                            </div>
+                        </template>
+                    </div>
+                </section>
+
+                <!-- Project -->
+                <section class="px-5 mt-9">
+                    <h2
+                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
+                    >
+                        <span class="w-1 h-5 rounded-full bg-brand"></span><span
+                            x-text="t.h.proj"></span>
+                    </h2>
                     <a
-                        :href="'https://wa.me/'+d.wa"
+                        :href="d.project"
                         target="_blank"
                         rel="noopener"
-                        :aria-label="t.message"
-                        :title="t.message"
-                        class="h-14 grid place-items-center rounded-2xl bg-brand/15 text-deep dark:text-brand hover:bg-brand hover:text-ink transition focus-visible:outline-2 focus-visible:outline-deep"
-                        ><svg
-                            class="size-6"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
+                        class="block rounded-2xl p-5 bg-[#0a2a3a] text-white text-start hover:bg-[#0f3a50] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep"
+                    >
+                        <p class="font-bold text-brand" x-text="t.proj[0]"></p>
+                        <p
+                            class="mt-1 text-sm leading-7 text-white/75"
+                            x-text="t.proj[1]"
                         >
-                            <path :d="icons.chat"></path></svg
-                        ></a
-                    >
-                    <a
-                        :href="'mailto:'+d.email"
-                        :aria-label="t.labels.email"
-                        :title="t.labels.email"
-                        class="h-14 grid place-items-center rounded-2xl bg-brand/15 text-deep dark:text-brand hover:bg-brand hover:text-ink transition focus-visible:outline-2 focus-visible:outline-deep"
-                        ><svg
-                            class="size-6"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path :d="icons.mail"></path></svg
-                        ></a
-                    >
-                    <a
-                        :href="d.linkedin"
-                        target="_blank"
-                        rel="noopener"
-                        :aria-label="t.labels.li"
-                        :title="t.labels.li"
-                        class="h-14 grid place-items-center rounded-2xl bg-brand/15 text-deep dark:text-brand hover:bg-brand hover:text-ink transition focus-visible:outline-2 focus-visible:outline-deep"
-                        ><svg
-                            class="size-6"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path :d="icons.link"></path></svg
-                        ></a
-                    >
-                </div>
-                <button
-                    @click="addToContacts()"
-                    class="mt-3 w-full flex items-center justify-center gap-2 h-14 rounded-2xl bg-brand text-ink font-extrabold shadow-lg shadow-brand/30 active:scale-[.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep"
-                >
-                    <svg
-                        class="size-5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
-                        <path :d="icons.userPlus"></path></svg
-                    ><span x-text="t.addContact"></span>
-                </button>
-                <div class="mt-3 grid grid-cols-2 gap-3">
-                    <button
-                        @click="downloadVcard()"
-                        class="flex items-center justify-center gap-2 h-12 px-2 rounded-2xl bg-white dark:bg-white/5 ring-1 ring-black/10 dark:ring-white/15 font-bold text-sm active:scale-[.98] transition focus-visible:outline-2 focus-visible:outline-deep"
-                    >
-                        <svg
-                            class="size-5 shrink-0 text-deep dark:text-brand"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path :d="icons.download"></path></svg
-                        ><span x-text="t.vcard"></span>
-                    </button>
-                    <a
-                        :href="cvUrl"
-                        target="_blank"
-                        rel="noopener"
-                        class="flex items-center justify-center gap-2 h-12 px-2 rounded-2xl bg-white dark:bg-white/5 ring-1 ring-black/10 dark:ring-white/15 font-bold text-sm active:scale-[.98] transition focus-visible:outline-2 focus-visible:outline-deep"
-                    >
-                        <svg
-                            class="size-5 shrink-0 text-deep dark:text-brand"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path :d="icons.file"></path></svg
-                        ><span x-text="t.cv"></span>
+                        </p>
                     </a>
-                </div>
-            </section>
+                </section>
 
-            <!-- About -->
-            <section class="px-5 mt-9">
-                <h2 class="flex items-center gap-2 text-lg font-extrabold mb-3">
-                    <span class="w-1 h-5 rounded-full bg-brand"></span><span
-                        x-text="t.h.about"></span>
-                </h2>
                 <p
-                    class="text-sm leading-7 text-ink/75 dark:text-sky-50/75 text-start"
-                    x-text="t.bio"
+                    class="mt-10 text-center text-xs text-ink/40 dark:text-sky-50/40"
+                    x-text="t.footer"
                 >
                 </p>
-            </section>
+            </main>
 
-            <!-- Contact -->
-            <section class="px-5 mt-9">
-                <h2 class="flex items-center gap-2 text-lg font-extrabold mb-3">
-                    <span class="w-1 h-5 rounded-full bg-brand"></span><span
-                        x-text="t.h.contact"></span>
-                </h2>
-                <ul
-                    class="rounded-2xl bg-white dark:bg-[#0d2d3e] ring-1 ring-black/5 dark:ring-white/10 divide-y divide-black/5 dark:divide-white/10 overflow-hidden shadow-sm"
-                >
-                    <template x-for="c in contacts" :key="c.icon + c.label">
-                        <li>
-                            <a
-                                :href="c.href"
-                                :target="c.href && c.href.startsWith('http') ? '_blank' : null"
-                                rel="noopener"
-                                class="flex items-center gap-3 px-4 py-3.5 hover:bg-brand/10 transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-deep"
-                            >
-                                <span
-                                    class="size-10 shrink-0 grid place-items-center rounded-xl bg-brand/15 text-deep dark:text-brand"
-                                >
-                                    <svg
-                                        class="size-5"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                    >
-                                        <path :d="icons[c.icon]"></path></svg
-                                    >
-                                </span>
-                                <span class="min-w-0 text-start">
-                                    <span
-                                        class="block text-xs text-ink/50 dark:text-sky-50/50"
-                                        x-text="c.label"></span>
-                                    <span
-                                        class="block text-sm font-semibold truncate"
-                                        :dir="c.ltr ? 'ltr' : null"
-                                        x-text="c.value"></span>
-                                </span>
-                            </a>
-                        </li>
-                    </template>
-                </ul>
-            </section>
-
-            <!-- Experience timeline -->
-            <section class="px-5 mt-9">
-                <h2 class="flex items-center gap-2 text-lg font-extrabold mb-4">
-                    <span class="w-1 h-5 rounded-full bg-brand"></span><span
-                        x-text="t.h.exp"></span>
-                </h2>
-                <ol class="relative ms-2 border-s-2 border-brand/30 space-y-7">
-                    <template x-for="(e,i) in t.exp" :key="e[0]">
-                        <li class="relative ps-6 text-start">
-                            <span
-                                class="absolute -start-[9px] top-1.5 size-4 rounded-full ring-4 ring-sand dark:ring-[#07202d]"
-                                :class="i===0 ? 'bg-brand' : 'bg-brand/40'"
-                            ></span>
-                            <p class="font-bold leading-6" x-text="e[0]"></p>
-                            <p
-                                class="text-sm font-semibold text-deep dark:text-brand"
-                                x-text="e[1]"
-                            >
-                            </p>
-                            <p
-                                class="text-xs text-ink/50 dark:text-sky-50/50 mt-0.5"
-                                x-text="e[2]"
-                            >
-                            </p>
-                            <p
-                                class="mt-2 text-sm leading-7 text-ink/75 dark:text-sky-50/75"
-                                x-text="e[3]"
-                            >
-                            </p>
-                        </li>
-                    </template>
-                </ol>
-            </section>
-
-            <!-- Skills -->
-            <section class="px-5 mt-9">
-                <h2 class="flex items-center gap-2 text-lg font-extrabold mb-3">
-                    <span class="w-1 h-5 rounded-full bg-brand"></span><span
-                        x-text="t.h.skills"></span>
-                </h2>
-                <div class="flex flex-wrap gap-2" dir="ltr">
-                    <template x-for="s in d.skills" :key="s">
-                        <span
-                            class="px-3 h-8 inline-flex items-center rounded-lg bg-white dark:bg-white/5 ring-1 ring-brand/40 text-deep dark:text-brand text-xs font-bold"
-                            x-text="s"></span>
-                    </template>
-                </div>
-            </section>
-
-            <!-- Education -->
-            <section class="px-5 mt-9">
-                <h2 class="flex items-center gap-2 text-lg font-extrabold mb-3">
-                    <span class="w-1 h-5 rounded-full bg-brand"></span><span
-                        x-text="t.h.edu"></span>
-                </h2>
-                <ul class="space-y-3">
-                    <template x-for="e in t.edu" :key="e[1]">
-                        <li
-                            class="rounded-2xl p-4 bg-white dark:bg-[#0d2d3e] ring-1 ring-black/5 dark:ring-white/10 text-start shadow-sm"
-                        >
-                            <p class="font-bold leading-6" x-text="e[1]"></p>
-                            <p
-                                class="text-sm text-ink/75 dark:text-sky-50/75"
-                                x-text="e[0]"
-                            >
-                            </p>
-                            <p
-                                class="text-xs font-semibold text-deep dark:text-brand mt-1"
-                                x-text="e[2]"
-                            >
-                            </p>
-                        </li>
-                    </template>
-                </ul>
-            </section>
-
-            <!-- Languages -->
-            <section class="px-5 mt-9">
-                <h2 class="flex items-center gap-2 text-lg font-extrabold mb-3">
-                    <span class="w-1 h-5 rounded-full bg-brand"></span><span
-                        x-text="t.h.langs"></span>
-                </h2>
-                <div class="grid grid-cols-2 gap-3">
-                    <template x-for="l in t.langsList" :key="l[0]">
-                        <div
-                            class="rounded-2xl px-4 py-3 bg-white dark:bg-[#0d2d3e] ring-1 ring-black/5 dark:ring-white/10 text-start shadow-sm"
-                        >
-                            <p class="font-bold text-sm" x-text="l[0]"></p>
-                            <p
-                                class="text-xs text-ink/55 dark:text-sky-50/55"
-                                x-text="l[1]"
-                            >
-                            </p>
-                        </div>
-                    </template>
-                </div>
-            </section>
-
-            <!-- Project -->
-            <section class="px-5 mt-9">
-                <h2 class="flex items-center gap-2 text-lg font-extrabold mb-3">
-                    <span class="w-1 h-5 rounded-full bg-brand"></span><span
-                        x-text="t.h.proj"></span>
-                </h2>
-                <a
-                    :href="d.project"
-                    target="_blank"
-                    rel="noopener"
-                    class="block rounded-2xl p-5 bg-[#0a2a3a] text-white text-start hover:bg-[#0f3a50] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep"
-                >
-                    <p class="font-bold text-brand" x-text="t.proj[0]"></p>
-                    <p
-                        class="mt-1 text-sm leading-7 text-white/75"
-                        x-text="t.proj[1]"
-                    >
-                    </p>
-                </a>
-            </section>
-
-            <p
-                class="mt-10 text-center text-xs text-ink/40 dark:text-sky-50/40"
-                x-text="t.footer"
-            >
-            </p>
-        </main>
-
-        <!-- Share bar -->
-        <div
-            class="fixed inset-x-0 bottom-0 z-20 pb-[max(.75rem,env(safe-area-inset-bottom))] px-4 pointer-events-none"
-        >
+            <!-- Share bar -->
             <div
-                class="mx-auto max-w-md pointer-events-auto flex gap-2 p-2 rounded-2xl bg-white/90 dark:bg-[#0b2735]/90 backdrop-blur ring-1 ring-black/10 dark:ring-white/10 shadow-xl"
+                class="fixed inset-x-0 bottom-0 z-20 pb-[max(.75rem,env(safe-area-inset-bottom))] px-4 pointer-events-none"
             >
-                <button
-                    @click="share()"
-                    class="flex-1 h-11 rounded-xl bg-brand text-ink font-bold flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep"
+                <div
+                    class="mx-auto max-w-md pointer-events-auto flex gap-2 p-2 rounded-2xl bg-white/90 dark:bg-[#0b2735]/90 backdrop-blur ring-1 ring-black/10 dark:ring-white/10 shadow-xl"
                 >
-                    <svg
-                        class="size-5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
+                    <button
+                        @click="share()"
+                        class="flex-1 h-11 rounded-xl bg-brand text-ink font-bold flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deep"
                     >
-                        <path :d="icons.share"></path></svg
-                    ><span x-text="t.share"></span>
-                </button>
-                <button
-                    @click="copy()"
-                    class="h-11 px-4 rounded-xl ring-1 ring-black/10 dark:ring-white/15 font-medium text-sm focus-visible:outline-2 focus-visible:outline-deep"
-                    x-text="copied ? t.copied : t.copy"></button>
+                        <svg
+                            class="size-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            ><path :d="icons.share"></path></svg
+                        ><span x-text="t.share"></span>
+                    </button>
+                    <button
+                        @click="copy()"
+                        class="h-11 px-4 rounded-xl ring-1 ring-black/10 dark:ring-white/15 font-medium text-sm focus-visible:outline-2 focus-visible:outline-deep"
+                        x-text="copied ? t.copied : t.copy"></button>
+                </div>
+            </div>
+
+            <div
+                x-show="toast"
+                x-transition.opacity
+                class="fixed top-16 inset-x-0 z-30 grid place-items-center pointer-events-none"
+                role="status"
+            >
+                <span
+                    class="px-4 py-2 rounded-full bg-ink text-white text-sm shadow-lg"
+                    x-text="toast"></span>
             </div>
         </div>
 
-        <div
-            x-show="toast"
-            x-transition.opacity
-            class="fixed top-16 inset-x-0 z-30 grid place-items-center pointer-events-none"
-            role="status"
-        >
-            <span
-                class="px-4 py-2 rounded-full bg-ink text-white text-sm shadow-lg"
-                x-text="toast"></span>
-        </div>
-
         <script>
-            const SHARED = {
-                phone: "+989141939686",
-                wa: "989141939686",
-                email: "heidarinia.hamid@gmail.com",
-                linkedin: "https://www.linkedin.com/in/hamidheidarinia/",
-                web: "https://hamidheidarinia.github.io/",
-                github: "https://github.com/hamidHeidarinia",
-                project: "https://hamidheidarinia.github.io/bootstrap-rtl/",
-                map: "https://maps.google.com/?q=Marand,East+Azerbaijan,Iran",
-                skills: [
-                    "PHP",
-                    "Laravel",
-                    "Python",
-                    "Django",
-                    "C#",
-                    "ASP.NET MVC",
-                    "REST APIs",
-                    "MariaDB",
-                    "MySQL",
-                    "PostgreSQL",
-                    "SQL Server",
-                    "Redis",
-                    "Neo4j",
-                    "Docker",
-                    "Linux",
-                    "Git",
-                ],
-            };
-
-            const LANGS = {
-                en: {
-                    label: "English",
-                    dir: "ltr",
-                    html: "en",
-                    cv: "en",
-                },
-                tr: {
-                    label: "Türkçe",
-                    dir: "ltr",
-                    html: "tr",
-                    cv: "tr",
-                },
-                az: {
-                    label: "Azərbaycanca",
-                    dir: "ltr",
-                    html: "az",
-                    cv: "az",
-                },
-                azir: {
-                    label: "تورکجه",
-                    dir: "rtl",
-                    html: "az-Arab",
-                    cv: "az-ir",
-                },
-                fa: {
-                    label: "فارسی",
-                    dir: "rtl",
-                    html: "fa",
-                    cv: "fa",
-                },
-            };
-
-            const T = {
-                en: {
-                    first: "Hamid",
-                    last: "Heidarinia",
-                    company: "SaaS Stealth Startup",
-                    title: "Senior Backend Engineer",
-                    sub: "Database Engineering & SQL Performance",
-                    loc: "Marand, East Azerbaijan, Iran",
-                    bday: "September 20",
-                    bio: "10+ years designing and maintaining backend systems, APIs and database-driven products. I focus on reliable, secure and maintainable architecture, SQL optimization and production troubleshooting.",
-                    stats: [
-                        ["10+", "years of experience"],
-                        ["4", "databases"],
-                        ["3", "backend stacks"],
-                    ],
-                    call: "Call",
-                    message: "WhatsApp",
-                    addContact: "Save to phone contacts",
-                    vcard: "Download vCard",
-                    cv: "Download CV",
-                    share: "Share card",
-                    copy: "Copy link",
-                    copied: "Copied",
-                    theme: "Toggle dark mode",
-                    tVcf: "Contact file downloaded",
-                    tOpen: "Open the file to save the contact",
-                    tLink: "Card link copied",
-                    h: {
-                        about: "About",
-                        contact: "Contact info",
-                        skills: "Technical expertise",
-                        exp: "Experience",
-                        edu: "Education",
-                        langs: "Languages",
-                        proj: "Projects",
-                    },
-                    labels: {
-                        phone: "Phone (Work)",
-                        wa: "WhatsApp (Work)",
-                        email: "Email (Work)",
-                        li: "LinkedIn",
-                        web: "Website (Portfolio)",
-                        gh: "GitHub",
-                        addr: "Location",
-                        bday: "Birthday",
-                    },
-                    exp: [
-                        [
-                            "Founder & Lead Software Engineer",
-                            "SaaS Stealth Startup",
-                            "Marand, on-site",
-                            "Lead architecture, backend, database design, infrastructure and deployment of a SaaS product in stealth development. Laravel, MariaDB, Redis, Neo4j, Docker.",
-                        ],
-                        [
-                            "Senior Backend Engineer",
-                            "Stealth Startup (EPOS platform)",
-                            "Tabriz, on-site",
-                            "Built and maintained POS, online ordering and kiosk backends for restaurants and takeaways with C#, ASP.NET MVC and SQL Server.",
-                        ],
-                        [
-                            "Full-Stack Web Developer",
-                            "Independent Software Developer",
-                            "Marand, remote",
-                            "Delivered custom web apps and RESTful APIs for clients end to end with PHP, Laravel and MariaDB/MySQL.",
-                        ],
-                    ],
-                    edu: [
-                        [
-                            "Bachelor’s, Computer Software Engineering",
-                            "Islamic Azad University, Marand",
-                            "2011 – 2013",
-                        ],
-                        [
-                            "Associate’s, Computer Software Engineering",
-                            "Islamic Azad University, Jolfa",
-                            "2008 – 2011",
-                        ],
-                    ],
-                    langsList: [
-                        ["Azerbaijani", "Native"],
-                        ["Persian", "Native"],
-                        ["English", "Limited working"],
-                        ["Turkish", "Elementary"],
-                    ],
-                    proj: [
-                        "Bootstrap-RTL (archive)",
-                        "RTL adaptation of Bootstrap v4.0–4.3 for Persian and Arabic interfaces.",
-                    ],
-                    footer: "Created by Hamid Heidarinia. All rights reserved.",
-                },
-                tr: {
-                    first: "Hamid",
-                    last: "Heidarinia",
-                    company: "SaaS Gizli (Stealth) Startup",
-                    title: "Senior Backend Engineer",
-                    sub: "Veritabanı Mühendisliği ve SQL Performansı",
-                    loc: "Merend, Doğu Azerbaycan, İran",
-                    bday: "20 Eylül",
-                    bio: "10+ yıllık deneyimle backend sistemleri, API’ler ve veritabanı odaklı ürünler tasarlıyor ve sürdürüyorum. Güvenilir, güvenli ve sürdürülebilir mimari, SQL optimizasyonu ve production sorun giderme alanlarına odaklanıyorum.",
-                    stats: [
-                        ["10+", "yıllık deneyim"],
-                        ["4", "veritabanı"],
-                        ["3", "backend stack"],
-                    ],
-                    call: "Ara",
-                    message: "WhatsApp",
-                    addContact: "Telefon rehberine kaydet",
-                    vcard: "vCard indir",
-                    cv: "CV’yi indir",
-                    share: "Kartı paylaş",
-                    copy: "Bağlantıyı kopyala",
-                    copied: "Kopyalandı",
-                    theme: "Koyu modu aç/kapat",
-                    tVcf: "Kişi dosyası indirildi",
-                    tOpen: "Kişiyi kaydetmek için dosyayı açın",
-                    tLink: "Kart bağlantısı kopyalandı",
-                    h: {
-                        about: "Hakkında",
-                        contact: "İletişim bilgileri",
-                        skills: "Teknik uzmanlık",
-                        exp: "Deneyim",
-                        edu: "Eğitim",
-                        langs: "Diller",
-                        proj: "Projeler",
-                    },
-                    labels: {
-                        phone: "Telefon (İş)",
-                        wa: "WhatsApp (İş)",
-                        email: "E-posta (İş)",
-                        li: "LinkedIn",
-                        web: "Web sitesi (Portfolio)",
-                        gh: "GitHub",
-                        addr: "Konum",
-                        bday: "Doğum günü",
-                    },
-                    exp: [
-                        [
-                            "Kurucu ve Lead Software Engineer",
-                            "SaaS Gizli (Stealth) Startup",
-                            "Merend, ofiste",
-                            "Gizli geliştirme aşamasındaki bir SaaS ürününün mimari, backend, veritabanı tasarımı, altyapı ve deployment süreçlerine liderlik ediyorum. Laravel, MariaDB, Redis, Neo4j, Docker.",
-                        ],
-                        [
-                            "Senior Backend Engineer",
-                            "Gizli (Stealth) Startup (EPOS platformu)",
-                            "Tebriz, ofiste",
-                            "Restoran ve takeaway işletmeleri için POS, online sipariş ve kiosk backend’lerini C#, ASP.NET MVC ve SQL Server ile geliştirdim ve sürdürdüm.",
-                        ],
-                        [
-                            "Full-Stack Web Developer",
-                            "Bağımsız Yazılım Geliştirici",
-                            "Merend, uzaktan",
-                            "Müşteriler için özel web uygulamalarını ve RESTful API’leri PHP, Laravel ve MariaDB/MySQL ile uçtan uca teslim ettim.",
-                        ],
-                    ],
-                    edu: [
-                        [
-                            "Lisans, Bilgisayar Yazılım Mühendisliği",
-                            "Merend İslami Azad Üniversitesi",
-                            "2011 – 2013",
-                        ],
-                        [
-                            "Ön lisans, Bilgisayar Yazılım Mühendisliği",
-                            "Culfa Uluslararası İslami Azad Üniversitesi",
-                            "2008 – 2011",
-                        ],
-                    ],
-                    langsList: [
-                        ["Azerbaycan Türkçesi", "Ana dil"],
-                        ["Farsça", "Ana dil"],
-                        ["İngilizce", "Sınırlı çalışma düzeyi"],
-                        ["Türkçe", "Temel düzey"],
-                    ],
-                    proj: [
-                        "Bootstrap-RTL (arşiv)",
-                        "Bootstrap v4.0–4.3 için Farsça ve Arapça arayüzlere uygun RTL (sağdan sola) uyarlaması.",
-                    ],
-                    footer: "Oluşturan Hamid Heidarinia. Tüm hakları saklıdır.",
-                },
-                az: {
-                    first: "Həmid",
-                    last: "Heydərinia",
-                    company: "SaaS gizli (Stealth) startap",
-                    title: "Senior Backend Engineer",
-                    sub: "Verilənlər bazası mühəndisliyi və SQL performansı",
-                    loc: "Mərənd, Şərqi Azərbaycan, İran",
-                    bday: "20 sentyabr",
-                    bio: "Backend tətbiqlərin, API-lərin və verilənlər bazası əsaslı məhsulların dizaynı və dəstəyi sahəsində 10+ illik təcrübəm var. Etibarlı, təhlükəsiz və dəstəklənə bilən arxitekturaya, SQL optimallaşdırmasına və production problemlərinin həllinə fokuslanıram.",
-                    stats: [
-                        ["10+", "illik təcrübə"],
-                        ["4", "verilənlər bazası"],
-                        ["3", "backend stack"],
-                    ],
-                    call: "Zəng et",
-                    message: "WhatsApp",
-                    addContact: "Telefon kontaktlarına yadda saxla",
-                    vcard: "vCard yüklə",
-                    cv: "CV-ni yüklə",
-                    share: "Kartı paylaş",
-                    copy: "Linki kopyala",
-                    copied: "Kopyalandı",
-                    theme: "Qaranlıq rejimi dəyiş",
-                    tVcf: "Kontakt faylı yükləndi",
-                    tOpen: "Kontaktı saxlamaq üçün faylı açın",
-                    tLink: "Kart linki kopyalandı",
-                    h: {
-                        about: "Haqqında",
-                        contact: "Əlaqə məlumatı",
-                        skills: "Texniki bacarıqlar",
-                        exp: "İş təcrübəsi",
-                        edu: "Təhsil",
-                        langs: "Dillər",
-                        proj: "Layihələr",
-                    },
-                    labels: {
-                        phone: "Telefon (İş)",
-                        wa: "WhatsApp (İş)",
-                        email: "E-poçt (İş)",
-                        li: "LinkedIn",
-                        web: "Vebsayt (Portfolio)",
-                        gh: "GitHub",
-                        addr: "Ünvan",
-                        bday: "Doğum günü",
-                    },
-                    exp: [
-                        [
-                            "Təsisçi və Lead Software Engineer",
-                            "SaaS gizli (Stealth) startap",
-                            "Mərənd, ofisdə",
-                            "Gizli inkişaf mərhələsindəki SaaS məhsulunun arxitektura, backend, verilənlər bazası dizaynı, infrastruktur və deployment işlərinə rəhbərlik edirəm. Laravel, MariaDB, Redis, Neo4j, Docker.",
-                        ],
-                        [
-                            "Senior Backend Engineer",
-                            "Gizli (Stealth) startap (EPOS platforması)",
-                            "Təbriz, ofisdə",
-                            "Restoran və takeaway bizneslər üçün POS, onlayn sifariş və kiosk backend-lərini C#, ASP.NET MVC və SQL Server ilə hazırlamış və dəstəkləmişəm.",
-                        ],
-                        [
-                            "Full-Stack Web Developer",
-                            "Müstəqil proqram tərtibatçısı",
-                            "Mərənd, uzaqdan",
-                            "Müştərilər üçün fərdi veb tətbiqləri və RESTful API-ləri PHP, Laravel və MariaDB/MySQL ilə başdan-sona təqdim etmişəm.",
-                        ],
-                    ],
-                    edu: [
-                        [
-                            "Bakalavr, Kompüter proqram mühəndisliyi",
-                            "İslam Azad Mərənd Universiteti",
-                            "2011 – 2013",
-                        ],
-                        [
-                            "Orta ixtisas təhsili, Kompüter proqram mühəndisliyi",
-                            "İslam Azad Beynəlxalq Culfa Universiteti",
-                            "2008 – 2011",
-                        ],
-                    ],
-                    langsList: [
-                        ["Azərbaycan dili", "Ana dili"],
-                        ["Fars dili", "Ana dili"],
-                        ["İngilis dili", "Məhdud iş səviyyəsi"],
-                        ["Türk dili", "Başlanğıc səviyyə"],
-                    ],
-                    proj: [
-                        "Bootstrap-RTL (arxiv)",
-                        "Bootstrap v4.0–4.3 üçün fars və ərəb dilli interfeyslərə uyğun RTL (sağdan-sola) versiyası.",
-                    ],
-                    footer: "Yaradan Həmid Heydərinia. Bütün hüquqlar qorunur.",
-                },
-                azir: {
-                    first: "حمید",
-                    last: "حیدری‌نیا",
-                    company: "SaaS گیزلی (Stealth) استارتاپ",
-                    title: "ارشد بک‌اند مهندسی",
-                    sub: "پایگاه داده مهندسی‌سی و SQL پرفورمانسی",
-                    loc: "مرند، شرقی آذربایجان، ایران",
-                    bday: "۲۹ زومار آیی",
-                    bio: "من ۱۰+ ایللیک تجربه‌ایله بک‌اند اپلیکیشنلارین، API-لرین و پایگاه داده‌یه ارتکاز ائدن سیستملرین طراحی‌سی، قورولماسی و ساخلانماسی اوزره ارشد بک‌اند مهندسی‌یم. ایمین، امنیتلی و ساخلانابیلن سیستملر قورماغا اودیاقلاشیرام.",
-                    stats: [
-                        ["۱۰+", "ایل تجربه"],
-                        ["۴", "پایگاه داده"],
-                        ["۳", "بک‌اند استک"],
-                    ],
-                    call: "زنگ وور",
-                    message: "WhatsApp",
-                    addContact: "تلفونون مخاطبلرینه ساخلا",
-                    vcard: "vCard یوکله",
-                    cv: "CV یوکله",
-                    share: "کارتی پایلاش",
-                    copy: "لینکی کوپی ائت",
-                    copied: "کوپی اولوندو",
-                    theme: "گئجه/گوندوز",
-                    tVcf: "مخاطب فایلی یوکلندی",
-                    tOpen: "مخاطبی ساخلاماق اوچون فایلی آچین",
-                    tLink: "کارت لینکی کوپی اولوندو",
-                    h: {
-                        about: "حاقدا",
-                        contact: "ایلتیشیم معلوماتی",
-                        skills: "تکنیکی بیلیک‌لر",
-                        exp: "ایش تجربه‌سی",
-                        edu: "تحصیل",
-                        langs: "دیللر",
-                        proj: "پروژه‌لر",
-                    },
-                    labels: {
-                        phone: "تلفن (ایش)",
-                        wa: "WhatsApp (ایش)",
-                        email: "ایمیل (ایش)",
-                        li: "لینکدین پروفایلی",
-                        web: "وئب‌سایت (نومونه‌ایشلر)",
-                        gh: "GitHub",
-                        addr: "یئر",
-                        bday: "دوغوم گونو",
-                    },
-                    exp: [
-                        [
-                            "بنیان‌قویان و باش نرم‌افزار مهندسی",
-                            "SaaS گیزلی (Stealth) استارتاپ",
-                            "مرند، یئرینده",
-                            "گیزلی مرحله‌ده اولان SaaS محصولونون معماری، بک‌اند، پایگاه داده، اینفراستروکتور و دپلوی ایشلرینه رهبرلیک ائدیرم. Laravel, MariaDB, Redis, Neo4j, Docker.",
-                        ],
-                        [
-                            "ارشد بک‌اند مهندسی",
-                            "گیزلی (Stealth) استارتاپ (EPOS پلتفورماسی)",
-                            "تبریز، یئرینده",
-                            "رستوران و تیک‌اوی بیزنسلری اوچون POS، آنلاین سیفاریش و کیوسک بک‌اندینی C#, ASP.NET MVC و SQL Server ایله گلیشدیرمیشم.",
-                        ],
-                        [
-                            "فول‌استک وئب گلیشدیریجی",
-                            "موستقیل نرم‌افزار گلیشدیریجی",
-                            "مرند، اوزاقدان",
-                            "مشتری‌لر اوچون وئب اپلیکیشنلار و RESTful API-لری PHP, Laravel و MariaDB/MySQL ایله اوج‌دان‌اوجا حاضرلامیشام.",
-                        ],
-                    ],
-                    edu: [
-                        [
-                            "لیسانس، کامپیوتر نرم‌افزار مهندسلیی",
-                            "ایسلامی آزاد اونیوئرسیته‌سی، مرند واحدی",
-                            "۱۳۹۰ – ۱۳۹۲",
-                        ],
-                        [
-                            "کاردانی، کامپیوتر نرم‌افزار مهندسلیی",
-                            "ایسلامی آزاد بئینلملل اونیوئرسیته‌سی، جولفا واحدی",
-                            "۱۳۸۷ – ۱۳۸۹",
-                        ],
-                    ],
-                    langsList: [
-                        ["آذربایجان تورکجه‌سی", "آنا دیلی"],
-                        ["فارسجا", "آنا دیلی"],
-                        ["اینگیلیسجه", "محدود ایش سویه‌سی"],
-                        ["تورکیه تورکجه‌سی", "ابتدایی سویه"],
-                    ],
-                    proj: [
-                        "Bootstrap-RTL (آرشیو)",
-                        "Bootstrap-ین v4.0–4.3 نسخه‌لری اوچون فارس و عرب اینترفیسلره اویغون RTL (ساغدان‌صوله) نسخه.",
-                    ],
-                    footer: "یارادان حمید حیدری‌نیا. بوتون حاقلار قورونوب.",
-                },
-                fa: {
-                    first: "حمید",
-                    last: "حیدری‌نیا",
-                    company: "استارتاپ SaaS (مرحله پنهان)",
-                    title: "مهندس ارشد بک‌اند",
-                    sub: "مهندسی پایگاه داده و بهینه‌سازی SQL",
-                    loc: "مرند، آذربایجان شرقی، ایران",
-                    bday: "۲۹ شهریور",
-                    bio: "بیش از ۱۰ سال تجربه در طراحی و نگهداری سیستم‌های بک‌اند، API و محصولات مبتنی بر پایگاه داده. تمرکزم بر معماری پایدار، امن و قابل‌نگهداری، بهینه‌سازی SQL و عیب‌یابی در محیط عملیاتی است.",
-                    stats: [
-                        ["۱۰+", "سال تجربه"],
-                        ["۴", "پایگاه داده"],
-                        ["۳", "استک بک‌اند"],
-                    ],
-                    call: "تماس",
-                    message: "واتس‌اپ",
-                    addContact: "ذخیره در مخاطبین گوشی",
-                    vcard: "دانلود vCard",
-                    cv: "دانلود رزومه",
-                    share: "اشتراک‌گذاری کارت",
-                    copy: "کپی لینک",
-                    copied: "کپی شد",
-                    theme: "تغییر حالت تیره/روشن",
-                    tVcf: "فایل مخاطب دانلود شد",
-                    tOpen: "برای ذخیره مخاطب، فایل را باز کنید",
-                    tLink: "لینک کارت کپی شد",
-                    h: {
-                        about: "درباره",
-                        contact: "اطلاعات تماس",
-                        skills: "تخصص‌های فنی",
-                        exp: "سوابق کاری",
-                        edu: "تحصیلات",
-                        langs: "زبان‌ها",
-                        proj: "پروژه‌ها",
-                    },
-                    labels: {
-                        phone: "تلفن (کاری)",
-                        wa: "واتس‌اپ (کاری)",
-                        email: "ایمیل (کاری)",
-                        li: "لینکدین",
-                        web: "وب‌سایت (نمونه‌کارها)",
-                        gh: "گیت‌هاب",
-                        addr: "موقعیت",
-                        bday: "تاریخ تولد",
-                    },
-                    exp: [
-                        [
-                            "بنیان‌گذار و مهندس ارشد نرم‌افزار",
-                            "استارتاپ SaaS (مرحله توسعه پنهان)",
-                            "مرند، حضوری",
-                            "رهبری معماری، بک‌اند، طراحی پایگاه داده، زیرساخت و استقرار یک محصول SaaS. Laravel، MariaDB، Redis، Neo4j و Docker.",
-                        ],
-                        [
-                            "مهندس ارشد بک‌اند",
-                            "استارتاپ (پلتفرم EPOS)",
-                            "تبریز، حضوری",
-                            "توسعه و نگهداری بک‌اند سیستم‌های POS، سفارش آنلاین و کیوسک برای رستوران‌ها با C#، ASP.NET MVC و SQL Server.",
-                        ],
-                        [
-                            "توسعه‌دهنده وب فول‌استک",
-                            "توسعه‌دهنده مستقل نرم‌افزار",
-                            "مرند، دورکاری",
-                            "طراحی و تحویل کامل وب‌اپلیکیشن‌ها و RESTful APIها برای مشتریان با PHP، Laravel و MariaDB/MySQL.",
-                        ],
-                    ],
-                    edu: [
-                        [
-                            "کارشناسی، مهندسی نرم‌افزار کامپیوتر",
-                            "دانشگاه آزاد اسلامی واحد مرند",
-                            "۱۳۹۰ – ۱۳۹۲",
-                        ],
-                        [
-                            "کاردانی، مهندسی نرم‌افزار کامپیوتر",
-                            "دانشگاه آزاد اسلامی واحد جلفا",
-                            "۱۳۸۷ – ۱۳۸۹",
-                        ],
-                    ],
-                    langsList: [
-                        ["ترکی آذربایجانی", "زبان مادری"],
-                        ["فارسی", "زبان مادری"],
-                        ["انگلیسی", "سطح کاری محدود"],
-                        ["ترکی استانبولی", "مقدماتی"],
-                    ],
-                    proj: [
-                        "Bootstrap-RTL (آرشیو)",
-                        "نسخه راست‌به‌چپ Bootstrap (۴٫۰ تا ۴٫۳) برای رابط‌های فارسی و عربی.",
-                    ],
-                    footer: "ساخته‌شده توسط حمید حیدری‌نیا. تمامی حقوق محفوظ است.",
-                },
-            };
-
-            function card() {
-                return {
-                    lang: "en",
-                    langs: LANGS,
-                    d: SHARED,
-                    copied: false,
-                    toast: "",
-                    icons: {
-                        phone: "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z",
-                        mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M22 6l-10 7L2 6",
-                        globe: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M2 12h20 M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z",
-                        pin: "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z M12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
-                        chat: "M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z",
-                        download:
-                            "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3",
-                        share: "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8 M16 6l-4-4-4 4 M12 2v13",
-                        moon: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z",
-                        userPlus:
-                            "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M19 8v6 M22 11h-6",
-                        file: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h8",
-                        link: "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
-                        code: "M16 18l6-6-6-6 M8 6l-6 6 6 6",
-                        cal: "M8 2v4 M16 2v4 M3 10h18 M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
-                    },
-                    get t() {
-                        return T[this.lang];
-                    },
-                    get cvUrl() {
-                        return (
-                            "https://hamidheidarinia.github.io/CV/" +
-                            LANGS[this.lang].cv +
-                            "/Hamid_Heidarinia.pdf"
-                        );
-                    },
-                    get contacts() {
-                        const d = this.d,
-                            l = this.t.labels;
-                        return [
-                            {
-                                icon: "phone",
-                                label: l.phone,
-                                value: d.phone,
-                                href: "tel:" + d.phone,
-                                ltr: true,
-                            },
-                            {
-                                icon: "chat",
-                                label: l.wa,
-                                value: d.phone,
-                                href: "https://wa.me/" + d.wa,
-                                ltr: true,
-                            },
-                            {
-                                icon: "mail",
-                                label: l.email,
-                                value: d.email,
-                                href: "mailto:" + d.email,
-                                ltr: true,
-                            },
-                            {
-                                icon: "link",
-                                label: l.li,
-                                value: "linkedin.com/in/hamidheidarinia",
-                                href: d.linkedin,
-                                ltr: true,
-                            },
-                            {
-                                icon: "globe",
-                                label: l.web,
-                                value: "hamidheidarinia.github.io",
-                                href: d.web,
-                                ltr: true,
-                            },
-                            {
-                                icon: "code",
-                                label: l.gh,
-                                value: "github.com/hamidHeidarinia",
-                                href: d.github,
-                                ltr: true,
-                            },
-                            {
-                                icon: "pin",
-                                label: l.addr,
-                                value: this.t.loc,
-                                href: d.map,
-                            },
-                            {
-                                icon: "cal",
-                                label: l.bday,
-                                value: this.t.bday,
-                            },
-                        ];
-                    },
-                    init() {
-                        document.documentElement.classList.toggle(
-                            "dark",
-                            matchMedia("(prefers-color-scheme: dark)").matches,
-                        );
-                        let l = new URLSearchParams(location.search).get(
-                            "lang",
-                        );
-                        if (!LANGS[l]) {
-                            try {
-                                l = localStorage.getItem("card-lang");
-                            } catch (e) {}
-                        }
-                        if (!LANGS[l]) {
-                            const n = (
-                                navigator.language || "en"
-                            ).toLowerCase();
-                            l = n.startsWith("fa")
-                                ? "fa"
-                                : n.startsWith("tr")
-                                  ? "tr"
-                                  : n.startsWith("az")
-                                    ? "az"
-                                    : "en";
-                        }
-                        this.setLang(l);
-                    },
-                    setLang(k) {
-                        this.lang = k;
-                        const L = LANGS[k],
-                            h = document.documentElement;
-                        h.lang = L.html;
-                        h.dir = L.dir;
-                        document.title = this.t.first + " " + this.t.last;
-                        try {
-                            localStorage.setItem("card-lang", k);
-                        } catch (e) {}
-                    },
-                    toggleDark() {
-                        document.documentElement.classList.toggle("dark");
-                    },
-                    say(m) {
-                        this.toast = m;
-                        setTimeout(() => (this.toast = ""), 2400);
-                    },
-                    async share() {
-                        try {
-                            navigator.share
-                                ? await navigator.share({
-                                      title: this.t.first + " " + this.t.last,
-                                      text: this.t.title,
-                                      url: location.href,
-                                  })
-                                : await this.copy();
-                        } catch (e) {}
-                    },
-                    async copy() {
-                        try {
-                            await navigator.clipboard.writeText(location.href);
-                        } catch (e) {}
-                        this.copied = true;
-                        this.say(this.t.tLink);
-                        setTimeout(() => (this.copied = false), 2000);
-                    },
-                    vcfBlob() {
-                        const d = this.d,
-                            t = this.t;
-                        const vcf = [
-                            "BEGIN:VCARD",
-                            "VERSION:3.0",
-                            "N;CHARSET=utf-8:" + t.last + ";" + t.first + ";;;",
-                            "FN;CHARSET=utf-8:" + t.first + " " + t.last,
-                            "ORG;CHARSET=utf-8:" + t.company,
-                            "TITLE;CHARSET=utf-8:" + t.title,
-                            "TEL;TYPE=CELL,WORK:" + d.phone,
-                            "EMAIL;TYPE=WORK:" + d.email,
-                            "URL:" + d.web,
-                            "URL:" + d.linkedin,
-                            "ADR;TYPE=WORK;CHARSET=utf-8:;;" + t.loc + ";;;;",
-                            "END:VCARD",
-                        ].join("\r\n");
-                        return new Blob([vcf], {
-                            type: "text/vcard;charset=utf-8",
-                        });
-                    },
-                    downloadVcard() {
-                        const a = document.createElement("a");
-                        a.href = URL.createObjectURL(this.vcfBlob());
-                        a.download = "Hamid_Heidarinia.vcf";
-                        document.body.appendChild(a);
-                        a.click();
-                        a.remove();
-                        this.say(this.t.tVcf);
-                    },
-                    addToContacts() {
-                        const isIOS =
-                            /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-                            (navigator.platform === "MacIntel" &&
-                                navigator.maxTouchPoints > 1);
-                        if (isIOS) {
-                            location.href = URL.createObjectURL(this.vcfBlob());
-                        } else {
-                            this.downloadVcard();
-                            this.say(this.t.tOpen);
-                        }
-                    },
-                };
-            }
+            import "../scripts/smartCardApp.js";
         </script>
     </body>
 </html>
