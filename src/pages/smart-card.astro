@@ -1,5 +1,27 @@
 ---
 import "../styles/smartCardApp.css";
+
+const svg = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+};
+
+// رنگ‌های کارت ویزیت: تیره #222429 و فیروزه‌ای #06C1EC
+const focus = "focus-visible:outline-2 focus-visible:outline-[#06C1EC]";
+const accent = "text-[#222429] dark:text-[#06C1EC]";
+const solid = "bg-[#222429] text-white dark:bg-[#06C1EC] dark:text-[#222429]";
+const soft = "bg-[#222429]/5 dark:bg-white/10";
+const panel =
+    "bg-white dark:bg-[#2A2D33] ring-1 ring-[#222429]/10 dark:ring-white/10";
+const muted = "text-[#222429]/65 dark:text-white/65";
+const title = "flex items-center gap-2 text-lg font-bold mb-3";
+const bar = "w-1 h-5 rounded-full bg-[#222429] dark:bg-[#06C1EC]";
+const quick = `h-14 grid place-items-center rounded-2xl ${soft} ${accent} transition hover:ring-2 hover:ring-[#06C1EC] ${focus}`;
+const outline = `flex items-center justify-center gap-2 h-12 px-2 rounded-2xl font-bold text-sm ${panel} ${focus}`;
 ---
 
 <!doctype html>
@@ -11,74 +33,53 @@ import "../styles/smartCardApp.css";
             content="width=device-width, initial-scale=1, viewport-fit=cover"
         />
         <title>Hamid Heidarinia</title>
-        <meta name="theme-color" content="#05080C" />
+        <meta name="theme-color" content="#222429" />
         <link rel="icon" href="data:," />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Vazirmatn:wght@400;500;700;800&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&family=Vazirmatn:wght@400;500;700;800&display=swap"
             rel="stylesheet"
         />
     </head>
 
-    <body
-        class="font-sans min-h-dvh text-[#05080C] dark:text-[#EAF6FC] bg-[#EEF5F9] dark:bg-[#05080C] antialiased"
-    >
-        <!-- Alpine root: main + share bar + toast must all live inside this div -->
+    <body class="min-h-dvh bg-white dark:bg-[#222429] text-[#222429] dark:text-white antialiased">
         <div x-data="card" x-cloak>
             <main class="mx-auto max-w-md pb-28">
-                <!-- Hero -->
-                <header
-                    class="relative overflow-hidden rounded-b-[2rem] bg-[#05080C] text-white pb-14"
-                    style="background-image:radial-gradient(55% 45% at 100% 0%,rgba(31,200,255,.22),transparent 70%),radial-gradient(40% 35% at 0% 100%,rgba(31,200,255,.12),transparent 70%)"
-                >
-                    <!-- Decorative shapes (business-card style) -->
-                    <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-                        <div class="absolute top-0 left-0 h-24 w-28 bg-gradient-to-br from-[#2BD4FF] to-[#0A8BD0]" style="clip-path:polygon(0 0,100% 0,0 100%)"></div>
-                        <div class="absolute top-0 left-0 h-32 w-36 bg-[#1FC8FF]/20" style="clip-path:polygon(0 0,100% 0,0 100%);transform:translate(10px,6px) scale(.9);transform-origin:0 0"></div>
-                        <div class="absolute top-0 right-0 h-40 w-48 opacity-60" style="background-image:radial-gradient(rgba(31,200,255,.8) 1.3px,transparent 1.6px);background-size:11px 11px;-webkit-mask-image:linear-gradient(225deg,#000,transparent 70%);mask-image:linear-gradient(225deg,#000,transparent 70%)"></div>
-                        <div class="absolute bottom-0 right-0 h-14 w-32 bg-gradient-to-tl from-[#2BD4FF] to-[#0A8BD0]" style="clip-path:polygon(100% 0,100% 100%,0 100%)"></div>
-                        <div class="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#1FC8FF]/60 to-transparent"></div>
-                    </div>
-
+                <!-- Hero: روشن = پشت کارت، تاریک = روی کارت -->
+                <header class="pb-12">
                     <div
-                        class="relative flex items-center gap-2 p-3 pt-[max(.75rem,env(safe-area-inset-top))]"
+                        class="flex items-center gap-2 p-3 pt-[max(.75rem,env(safe-area-inset-top))]"
                         dir="ltr"
                     >
                         <nav
-                            class="flex-1 min-w-0 flex gap-1 p-1 rounded-full bg-white/10 overflow-x-auto no-sb"
+                            class={`flex-1 min-w-0 flex gap-1 p-1 rounded-full overflow-x-auto no-sb ${soft}`}
                             aria-label="Language"
                         >
                             <template x-for="(l,k) in langs" :key="k">
                                 <button
                                     @click="setLang(k)"
                                     :aria-pressed="lang===k"
-                                    class="shrink-0 h-8 px-3 rounded-full text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-white"
-                                    :class="lang===k ? 'bg-[#1FC8FF] text-ink' : 'text-white/75 hover:text-white'"
-                                    x-text="l.label"></button>
+                                    x-text="l.label"
+                                    class={`shrink-0 h-8 px-3 rounded-full text-xs font-bold ${focus}`}
+                                    :class="lang===k ? 'bg-[#222429] text-white dark:bg-[#06C1EC] dark:text-[#222429]' : 'opacity-60'"
+                                ></button>
                             </template>
                         </nav>
                         <button
                             @click="toggleDark()"
-                            class="size-10 shrink-0 grid place-items-center rounded-full bg-white/10 text-white hover:bg-white/20 transition focus-visible:outline-2 focus-visible:outline-white"
                             :aria-label="t.theme"
+                            class={`size-10 shrink-0 grid place-items-center rounded-full ${soft} ${focus}`}
                         >
-                            <svg
-                                class="size-5"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><path :d="icons.moon"></path></svg
-                            >
+                            <svg {...svg} class="size-5">
+                                <path :d="icons.moon"></path>
+                            </svg>
                         </button>
                     </div>
 
-                    <div class="relative px-5 pt-6 text-center rise">
+                    <div class="px-6 pt-8 text-start dark:text-center">
                         <div
-                            class="relative mx-auto size-28 rounded-full ring-2 ring-[#1FC8FF] shadow-[0_0_28px_rgba(31,200,255,.45)] ring-offset-4 ring-offset-[#05080C] overflow-hidden bg-[#1FC8FF]/20 grid place-items-center text-[#1FC8FF] text-3xl font-extrabold"
+                            class={`relative size-24 mb-6 dark:mx-auto rounded-full overflow-hidden grid place-items-center text-2xl font-bold ${solid}`}
                         >
                             <span x-text="t.first[0] + t.last[0]"></span>
                             <img
@@ -89,229 +90,160 @@ import "../styles/smartCardApp.css";
                             />
                         </div>
                         <h1
-                            class="mt-5 text-3xl font-extrabold tracking-tight"
+                            class={`text-3xl leading-tight font-bold uppercase ${accent}`}
                             x-text="t.first + ' ' + t.last"
-                        >
-                        </h1>
-                        <span class="block mx-auto mt-3 h-0.5 w-16 rounded-full bg-[#1FC8FF]"></span>
-                        <p class="mt-3 text-[#1FC8FF] font-bold" x-text="t.title">
-                        </p>
-                        <p class="mt-0.5 text-sm text-white/60" x-text="t.sub">
-                        </p>
-                        <p
-                            class="mt-4 inline-flex items-center gap-1.5 px-3 h-8 rounded-full bg-white/10 text-xs text-white/80"
-                        >
-                            <svg
-                                class="size-3.5 text-[#1FC8FF]"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><path :d="icons.pin"></path></svg
-                            ><span x-text="t.loc"></span>
+                        ></h1>
+                        <p class="mt-2 text-lg" x-text="t.title"></p>
+                        <p class={`text-sm ${muted}`} x-text="t.sub"></p>
+                        <span class="block mt-5 h-0.5 bg-[#222429] dark:hidden"></span>
+                        <p class="mt-4 inline-flex items-center gap-2 text-sm">
+                            <svg {...svg} class={`size-4 ${accent}`}>
+                                <path :d="icons.pin"></path>
+                            </svg>
+                            <span x-text="t.loc"></span>
                         </p>
                     </div>
                 </header>
 
                 <!-- Stats -->
                 <section
-                    class="relative -mt-8 mx-5 rounded-2xl bg-white dark:bg-[#0B1117] shadow-xl shadow-[#05080C]/10 ring-1 ring-black/5 dark:ring-[#1FC8FF]/20 grid grid-cols-3 divide-x divide-black/5 dark:divide-[#1FC8FF]/15 rise"
-                    style="animation-delay:.06s"
+                    class={`-mt-6 mx-5 rounded-2xl grid grid-cols-3 divide-x divide-[#222429]/10 dark:divide-white/10 ${panel}`}
                 >
                     <template x-for="s in t.stats" :key="s[1]">
                         <div class="py-4 px-2 text-center">
                             <b
-                                class="block text-2xl font-extrabold text-[#0877A8] dark:text-[#1FC8FF]"
-                                x-text="s[0]"></b>
+                                class={`block text-2xl font-extrabold ${accent}`}
+                                x-text="s[0]"
+                            ></b>
                             <span
-                                class="block mt-0.5 text-[11px] leading-4 text-[#05080C]/60 dark:text-[#EAF6FC]/60"
-                                x-text="s[1]"></span>
+                                class={`block text-[11px] leading-4 ${muted}`}
+                                x-text="s[1]"
+                            ></span>
                         </div>
                     </template>
                 </section>
 
                 <!-- Quick actions -->
-                <section class="px-5 mt-6 rise" style="animation-delay:.12s">
+                <section class="px-5 mt-6">
                     <div class="grid grid-cols-4 gap-3">
                         <a
                             :href="'tel:'+d.phone"
                             :aria-label="t.call"
                             :title="t.call"
-                            class="h-14 grid place-items-center rounded-2xl bg-[#1FC8FF]/15 text-[#0877A8] dark:text-[#1FC8FF] hover:bg-[#1FC8FF] hover:text-[#05080C] transition focus-visible:outline-2 focus-visible:outline-[#0877A8]"
-                            ><svg
-                                class="size-6"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><path :d="icons.phone"></path></svg
-                            ></a
+                            class={quick}
                         >
+                            <svg {...svg} class="size-6">
+                                <path :d="icons.phone"></path>
+                            </svg>
+                        </a>
                         <a
                             :href="'https://wa.me/'+d.wa"
                             target="_blank"
                             rel="noopener"
                             :aria-label="t.message"
                             :title="t.message"
-                            class="h-14 grid place-items-center rounded-2xl bg-[#1FC8FF]/15 text-[#0877A8] dark:text-[#1FC8FF] hover:bg-[#1FC8FF] hover:text-[#05080C] transition focus-visible:outline-2 focus-visible:outline-[#0877A8]"
-                            ><svg
-                                class="size-6"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><path :d="icons.chat"></path></svg
-                            ></a
+                            class={quick}
                         >
+                            <svg {...svg} class="size-6">
+                                <path :d="icons.chat"></path>
+                            </svg>
+                        </a>
                         <a
                             :href="'mailto:'+d.email"
                             :aria-label="t.labels.email"
                             :title="t.labels.email"
-                            class="h-14 grid place-items-center rounded-2xl bg-[#1FC8FF]/15 text-[#0877A8] dark:text-[#1FC8FF] hover:bg-[#1FC8FF] hover:text-[#05080C] transition focus-visible:outline-2 focus-visible:outline-[#0877A8]"
-                            ><svg
-                                class="size-6"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><path :d="icons.mail"></path></svg
-                            ></a
+                            class={quick}
                         >
+                            <svg {...svg} class="size-6">
+                                <path :d="icons.mail"></path>
+                            </svg>
+                        </a>
                         <a
                             :href="d.linkedin"
                             target="_blank"
                             rel="noopener"
                             :aria-label="t.labels.li"
                             :title="t.labels.li"
-                            class="h-14 grid place-items-center rounded-2xl bg-[#1FC8FF]/15 text-[#0877A8] dark:text-[#1FC8FF] hover:bg-[#1FC8FF] hover:text-[#05080C] transition focus-visible:outline-2 focus-visible:outline-[#0877A8]"
-                            ><svg
-                                class="size-6"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><path :d="icons.link"></path></svg
-                            ></a
+                            class={quick}
                         >
+                            <svg {...svg} class="size-6">
+                                <path :d="icons.link"></path>
+                            </svg>
+                        </a>
                     </div>
                     <button
                         @click="addToContacts()"
-                        class="mt-3 w-full flex items-center justify-center gap-2 h-14 rounded-2xl bg-[#1FC8FF] text-[#05080C] font-extrabold shadow-lg shadow-[#1FC8FF]/40 active:scale-[.98] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0877A8]"
+                        class={`mt-3 w-full flex items-center justify-center gap-2 h-14 rounded-2xl font-bold ${solid} ${focus}`}
                     >
-                        <svg
-                            class="size-5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            ><path :d="icons.userPlus"></path></svg
-                        ><span x-text="t.addContact"></span>
+                        <svg {...svg} class="size-5">
+                            <path :d="icons.userPlus"></path>
+                        </svg>
+                        <span x-text="t.addContact"></span>
                     </button>
                     <div class="mt-3 grid grid-cols-2 gap-3">
-                        <button
-                            @click="downloadVcard()"
-                            class="flex items-center justify-center gap-2 h-12 px-2 rounded-2xl bg-white dark:bg-white/5 ring-1 ring-black/10 dark:ring-white/15 font-bold text-sm active:scale-[.98] transition focus-visible:outline-2 focus-visible:outline-[#0877A8]"
-                        >
-                            <svg
-                                class="size-5 shrink-0 text-[#0877A8] dark:text-[#1FC8FF]"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><path :d="icons.download"></path></svg
-                            ><span x-text="t.vcard"></span>
+                        <button @click="downloadVcard()" class={outline}>
+                            <svg {...svg} class={`size-5 shrink-0 ${accent}`}>
+                                <path :d="icons.download"></path>
+                            </svg>
+                            <span x-text="t.vcard"></span>
                         </button>
                         <a
                             :href="cvUrl"
                             target="_blank"
                             rel="noopener"
-                            class="flex items-center justify-center gap-2 h-12 px-2 rounded-2xl bg-white dark:bg-white/5 ring-1 ring-black/10 dark:ring-white/15 font-bold text-sm active:scale-[.98] transition focus-visible:outline-2 focus-visible:outline-[#0877A8]"
+                            class={outline}
                         >
-                            <svg
-                                class="size-5 shrink-0 text-[#0877A8] dark:text-[#1FC8FF]"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                ><path :d="icons.file"></path></svg
-                            ><span x-text="t.cv"></span>
+                            <svg {...svg} class={`size-5 shrink-0 ${accent}`}>
+                                <path :d="icons.file"></path>
+                            </svg>
+                            <span x-text="t.cv"></span>
                         </a>
                     </div>
                 </section>
 
                 <!-- About -->
                 <section class="px-5 mt-9">
-                    <h2
-                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
-                    >
-                        <span class="w-1 h-5 rounded-full bg-[#1FC8FF]"></span><span
-                            x-text="t.h.about"></span>
+                    <h2 class={title}>
+                        <span class={bar}></span>
+                        <span x-text="t.h.about"></span>
                     </h2>
                     <p
-                        class="text-sm leading-7 text-[#05080C]/75 dark:text-[#EAF6FC]/75 text-start"
+                        class={`text-sm leading-7 text-start ${muted}`}
                         x-text="t.bio"
-                    >
-                    </p>
+                    ></p>
                 </section>
 
                 <!-- Contact -->
                 <section class="px-5 mt-9">
-                    <h2
-                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
-                    >
-                        <span class="w-1 h-5 rounded-full bg-[#1FC8FF]"></span><span
-                            x-text="t.h.contact"></span>
+                    <h2 class={title}>
+                        <span class={bar}></span>
+                        <span x-text="t.h.contact"></span>
                     </h2>
-                    <ul
-                        class="rounded-2xl bg-white dark:bg-[#0B1117] ring-1 ring-black/5 dark:ring-[#1FC8FF]/20 divide-y divide-black/5 dark:divide-[#1FC8FF]/15 overflow-hidden shadow-sm"
-                    >
+                    <ul>
                         <template x-for="c in contacts" :key="c.icon + c.label">
                             <li>
                                 <a
                                     :href="c.href"
                                     :target="c.href && c.href.startsWith('http') ? '_blank' : null"
                                     rel="noopener"
-                                    class="flex items-center gap-3 px-4 py-3.5 hover:bg-[#1FC8FF]/10 transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0877A8]"
+                                    class={`flex items-center gap-4 py-3 ${focus}`}
                                 >
-                                    <span
-                                        class="size-10 shrink-0 grid place-items-center rounded-xl bg-[#1FC8FF]/15 text-[#0877A8] dark:text-[#1FC8FF]"
+                                    <svg
+                                        {...svg}
+                                        class={`size-6 shrink-0 ${accent}`}
                                     >
-                                        <svg
-                                            class="size-5"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="2"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            ><path :d="icons[c.icon]"
-                                            ></path></svg
-                                        >
-                                    </span>
+                                        <path :d="icons[c.icon]"></path>
+                                    </svg>
                                     <span class="min-w-0 text-start">
                                         <span
-                                            class="block text-xs text-[#05080C]/50 dark:text-[#EAF6FC]/50"
-                                            x-text="c.label"></span>
+                                            class={`block text-xs ${muted}`}
+                                            x-text="c.label"
+                                        ></span>
                                         <span
-                                            class="block text-sm font-semibold truncate"
+                                            class="block text-sm font-medium truncate"
                                             :dir="c.ltr ? 'ltr' : null"
-                                            x-text="c.value"></span>
+                                            x-text="c.value"
+                                        ></span>
                                     </span>
                                 </a>
                             </li>
@@ -319,40 +251,32 @@ import "../styles/smartCardApp.css";
                     </ul>
                 </section>
 
-                <!-- Experience timeline -->
+                <!-- Experience -->
                 <section class="px-5 mt-9">
-                    <h2
-                        class="flex items-center gap-2 text-lg font-extrabold mb-4"
-                    >
-                        <span class="w-1 h-5 rounded-full bg-[#1FC8FF]"></span><span
-                            x-text="t.h.exp"></span>
+                    <h2 class={title}>
+                        <span class={bar}></span>
+                        <span x-text="t.h.exp"></span>
                     </h2>
-                    <ol
-                        class="relative ms-2 border-s-2 border-[#1FC8FF]/30 space-y-7"
-                    >
+                    <ol class="relative ms-2 border-s-2 border-[#222429]/20 dark:border-[#06C1EC]/30 space-y-7">
                         <template x-for="(e,i) in t.exp" :key="e[0]">
                             <li class="relative ps-6 text-start">
                                 <span
-                                    class="absolute -start-[9px] top-1.5 size-4 rounded-full ring-4 ring-[#EEF5F9] dark:ring-[#05080C]"
-                                    :class="i===0 ? 'bg-[#1FC8FF]' : 'bg-[#1FC8FF]/40'"
+                                    class="absolute -start-[9px] top-1.5 size-4 rounded-full ring-4 ring-white dark:ring-[#222429]"
+                                    :class="i===0 ? 'bg-[#222429] dark:bg-[#06C1EC]' : 'bg-[#9A9CA0] dark:bg-[#24687C]'"
                                 ></span>
-                                <p class="font-bold leading-6" x-text="e[0]">
-                                </p>
                                 <p
-                                    class="text-sm font-semibold text-[#0877A8] dark:text-[#1FC8FF]"
+                                    class="font-bold leading-6"
+                                    x-text="e[0]"
+                                ></p>
+                                <p
+                                    class={`text-sm font-semibold ${accent}`}
                                     x-text="e[1]"
-                                >
-                                </p>
+                                ></p>
+                                <p class={`text-xs ${muted}`} x-text="e[2]"></p>
                                 <p
-                                    class="text-xs text-[#05080C]/50 dark:text-[#EAF6FC]/50 mt-0.5"
-                                    x-text="e[2]"
-                                >
-                                </p>
-                                <p
-                                    class="mt-2 text-sm leading-7 text-[#05080C]/75 dark:text-[#EAF6FC]/75"
+                                    class={`mt-2 text-sm leading-7 ${muted}`}
                                     x-text="e[3]"
-                                >
-                                </p>
+                                ></p>
                             </li>
                         </template>
                     </ol>
@@ -360,46 +284,38 @@ import "../styles/smartCardApp.css";
 
                 <!-- Skills -->
                 <section class="px-5 mt-9">
-                    <h2
-                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
-                    >
-                        <span class="w-1 h-5 rounded-full bg-[#1FC8FF]"></span><span
-                            x-text="t.h.skills"></span>
+                    <h2 class={title}>
+                        <span class={bar}></span>
+                        <span x-text="t.h.skills"></span>
                     </h2>
                     <div class="flex flex-wrap gap-2" dir="ltr">
                         <template x-for="s in d.skills" :key="s">
                             <span
-                                class="px-3 h-8 inline-flex items-center rounded-lg bg-white dark:bg-white/5 ring-1 ring-[#1FC8FF]/40 text-[#0877A8] dark:text-[#1FC8FF] text-xs font-bold"
-                                x-text="s"></span>
+                                class={`px-3 h-8 inline-flex items-center rounded-lg text-xs font-bold ${panel} ${accent}`}
+                                x-text="s"
+                            ></span>
                         </template>
                     </div>
                 </section>
 
                 <!-- Education -->
                 <section class="px-5 mt-9">
-                    <h2
-                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
-                    >
-                        <span class="w-1 h-5 rounded-full bg-[#1FC8FF]"></span><span
-                            x-text="t.h.edu"></span>
+                    <h2 class={title}>
+                        <span class={bar}></span>
+                        <span x-text="t.h.edu"></span>
                     </h2>
                     <ul class="space-y-3">
                         <template x-for="e in t.edu" :key="e[1]">
-                            <li
-                                class="rounded-2xl p-4 bg-white dark:bg-[#0B1117] ring-1 ring-black/5 dark:ring-[#1FC8FF]/20 text-start shadow-sm"
-                            >
-                                <p class="font-bold leading-6" x-text="e[1]">
-                                </p>
+                            <li class={`rounded-2xl p-4 text-start ${panel}`}>
                                 <p
-                                    class="text-sm text-[#05080C]/75 dark:text-[#EAF6FC]/75"
-                                    x-text="e[0]"
-                                >
-                                </p>
+                                    class="font-bold leading-6"
+                                    x-text="e[1]"
+                                ></p>
+                                <p class={`text-sm ${muted}`} x-text="e[0]"></p>
                                 <p
-                                    class="text-xs font-semibold text-[#0877A8] dark:text-[#1FC8FF] mt-1"
+                                    class={`text-xs font-semibold mt-1 ${accent}`}
                                     x-text="e[2]"
-                                >
-                                </p>
+                                ></p>
                             </li>
                         </template>
                     </ul>
@@ -407,23 +323,17 @@ import "../styles/smartCardApp.css";
 
                 <!-- Languages -->
                 <section class="px-5 mt-9">
-                    <h2
-                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
-                    >
-                        <span class="w-1 h-5 rounded-full bg-[#1FC8FF]"></span><span
-                            x-text="t.h.langs"></span>
+                    <h2 class={title}>
+                        <span class={bar}></span>
+                        <span x-text="t.h.langs"></span>
                     </h2>
                     <div class="grid grid-cols-2 gap-3">
                         <template x-for="l in t.langsList" :key="l[0]">
                             <div
-                                class="rounded-2xl px-4 py-3 bg-white dark:bg-[#0B1117] ring-1 ring-black/5 dark:ring-[#1FC8FF]/20 text-start shadow-sm"
+                                class={`rounded-2xl px-4 py-3 text-start ${panel}`}
                             >
                                 <p class="font-bold text-sm" x-text="l[0]"></p>
-                                <p
-                                    class="text-xs text-[#05080C]/55 dark:text-[#EAF6FC]/55"
-                                    x-text="l[1]"
-                                >
-                                </p>
+                                <p class={`text-xs ${muted}`} x-text="l[1]"></p>
                             </div>
                         </template>
                     </div>
@@ -431,60 +341,52 @@ import "../styles/smartCardApp.css";
 
                 <!-- Project -->
                 <section class="px-5 mt-9">
-                    <h2
-                        class="flex items-center gap-2 text-lg font-extrabold mb-3"
-                    >
-                        <span class="w-1 h-5 rounded-full bg-[#1FC8FF]"></span><span
-                            x-text="t.h.proj"></span>
+                    <h2 class={title}>
+                        <span class={bar}></span>
+                        <span x-text="t.h.proj"></span>
                     </h2>
                     <a
                         :href="d.project"
                         target="_blank"
                         rel="noopener"
-                        class="block rounded-2xl p-5 ring-1 ring-[#1FC8FF]/40 bg-[#05080C] text-white text-start hover:bg-[#0E1822] transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0877A8]"
+                        class={`block rounded-2xl p-5 bg-[#222429] dark:bg-[#2A2D33] text-white text-start ${focus}`}
                     >
-                        <p class="font-bold text-[#1FC8FF]" x-text="t.proj[0]"></p>
+                        <p
+                            class="font-bold text-[#06C1EC]"
+                            x-text="t.proj[0]"
+                        ></p>
                         <p
                             class="mt-1 text-sm leading-7 text-white/75"
                             x-text="t.proj[1]"
-                        >
-                        </p>
+                        ></p>
                     </a>
                 </section>
 
                 <p
-                    class="mt-10 text-center text-xs text-[#05080C]/40 dark:text-[#EAF6FC]/40"
+                    class={`mt-10 text-center text-xs ${muted}`}
                     x-text="t.footer"
-                >
-                </p>
+                ></p>
             </main>
 
             <!-- Share bar -->
-            <div
-                class="fixed inset-x-0 bottom-0 z-20 pb-[max(.75rem,env(safe-area-inset-bottom))] px-4 pointer-events-none"
-            >
+            <div class="fixed inset-x-0 bottom-0 z-20 pb-[max(.75rem,env(safe-area-inset-bottom))] px-4 pointer-events-none">
                 <div
-                    class="mx-auto max-w-md pointer-events-auto flex gap-2 p-2 rounded-2xl bg-white/90 dark:bg-[#0A1016]/90 backdrop-blur ring-1 ring-black/10 dark:ring-[#1FC8FF]/20 shadow-xl"
+                    class={`mx-auto max-w-md pointer-events-auto flex gap-2 p-2 rounded-2xl shadow-xl ${panel}`}
                 >
                     <button
                         @click="share()"
-                        class="flex-1 h-11 rounded-xl bg-[#1FC8FF] text-[#05080C] font-bold flex items-center justify-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0877A8]"
+                        class={`flex-1 h-11 rounded-xl font-bold flex items-center justify-center gap-2 ${solid} ${focus}`}
                     >
-                        <svg
-                            class="size-5"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            ><path :d="icons.share"></path></svg
-                        ><span x-text="t.share"></span>
+                        <svg {...svg} class="size-5">
+                            <path :d="icons.share"></path>
+                        </svg>
+                        <span x-text="t.share"></span>
                     </button>
                     <button
                         @click="copy()"
-                        class="h-11 px-4 rounded-xl ring-1 ring-black/10 dark:ring-white/15 font-medium text-sm focus-visible:outline-2 focus-visible:outline-[#0877A8]"
-                        x-text="copied ? t.copied : t.copy"></button>
+                        class={`h-11 px-4 rounded-xl font-medium text-sm ${soft} ${focus}`}
+                        x-text="copied ? t.copied : t.copy"
+                    ></button>
                 </div>
             </div>
 
@@ -495,8 +397,9 @@ import "../styles/smartCardApp.css";
                 role="status"
             >
                 <span
-                    class="px-4 py-2 rounded-full bg-[#05080C] text-white text-sm shadow-lg"
-                    x-text="toast"></span>
+                    class="px-4 py-2 rounded-full bg-[#222429] text-white dark:bg-white dark:text-[#222429] text-sm shadow-lg"
+                    x-text="toast"
+                ></span>
             </div>
         </div>
 
@@ -505,3 +408,13 @@ import "../styles/smartCardApp.css";
         </script>
     </body>
 </html>
+
+<style is:global>
+    body {
+        font-family: Montserrat, Vazirmatn, sans-serif;
+    }
+    [dir="rtl"] body,
+    body[dir="rtl"] {
+        font-family: Vazirmatn, Montserrat, sans-serif;
+    }
+</style>
